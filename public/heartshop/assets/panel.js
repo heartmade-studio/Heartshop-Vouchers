@@ -76,7 +76,7 @@ function voucherLine(o, v, index) {
   return h("li", { class: "code " + (v.status === "used" ? "used" : expired ? "expired" : "active") },
     h("span", { class: "code-value" }, `Voucher ${index + 1} · ${v.code}`), h("span", { class: "code-state" }, state),
     o.status === "paid" && !expired ? h("button", { type: "button", class: "btn btn-ghost btn-sm",
-      onclick: () => redeem(v.code, v.status !== "used") }, v.status === "used" ? "Cofnij" : "Wykorzystany") : null);
+      onclick: () => redeem(v.code, v.status !== "used") }, v.status === "used" ? "Cofnij" : "Wykorzystaj") : null);
 }
 
 function card(o) {
