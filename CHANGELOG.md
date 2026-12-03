@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- Production checkout accepts a PAYMOVE PAY link (`pay.paymove.io`) and opens it in the compact Checkout, as sandbox already did. Before, a PAY link from production pricing was refused and every buyer saw "Sprawdzamy poprzednią próbę" with no payment window. Each environment still accepts only its own hosts.
+- Every PAYMOVE API request sends a User-Agent. Production PAYMOVE answers requests without one with an HTML 403 before the API sees them (sandbox does not), so every production payment creation and status check failed and buyers saw "Sprawdzamy poprzednią próbę" with no payment window.
+- Checkout also accepts a PAYMOVE PAY link (`pay.paymove.io`) in production and opens it in the compact Checkout, as sandbox already did. Each environment still accepts only its own hosts.
 - A signed PAYMOVE `REFUND` of the payment that paid an order moves it to `refunded`: its voucher codes stop redeeming, the status page hides them and the seller gets an email. A refund of another transaction, such as a duplicate payment, changes nothing.
 - TRANSACTION webhooks accept only PLN `PAYMENT` and `REFUND` events. The deprecated `PAYMOVE_WEBHOOK_SECRET` is optional once `PAYMOVE_TRANSACTION_SECRET` is set; remove it after verifying the TRANSACTION subscription.
 - Panel sessions are bound to the current password hash and expire at most 30 days after login. Changing the password ends every session; sessions opened before this release need one new login.

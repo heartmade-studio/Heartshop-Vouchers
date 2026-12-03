@@ -32,15 +32,24 @@ function decodePaymoveStatusResponse(string|false $raw, int $http, int $curl = 0
     return decodePaymoveResponse($raw,$http,$curl);
 }
 
-function paymoveRequest(string $url, ?array $payload = null, bool $statusQuery = false): array {
-    $ch=curl_init($url);
+// Production PAYMOVE (api.paymove.io, pay-api.paymove.io) answers every request without a
+// User-Agent with an HTML 403 before the API sees it; sandbox does not. PHP cURL sends none.
+const PAYMOVE_USER_AGENT = 'Heartshop-Vouchers (+https://github.com/heartmade-studio/Heartshop-Vouchers)';
+
+function paymoveCurlOptions(?array $payload = null): array {
     $options=[CURLOPT_RETURNTRANSFER=>true, CURLOPT_CONNECTTIMEOUT=>5, CURLOPT_TIMEOUT=>20,
+        CURLOPT_USERAGENT=>PAYMOVE_USER_AGENT,
         // A provider redirect must never forward the API key to another host.
         CURLOPT_FOLLOWLOCATION=>false];
     if ($payload !== null) $options += [CURLOPT_POST=>true,
         CURLOPT_HTTPHEADER=>['Content-Type: application/json', 'X-API-KEY: '.secrets()['PAYMOVE_API_KEY']],
         CURLOPT_POSTFIELDS=>json_encode($payload, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)];
-    curl_setopt_array($ch, $options);
+    return $options;
+}
+
+function paymoveRequest(string $url, ?array $payload = null, bool $statusQuery = false): array {
+    $ch=curl_init($url);
+    curl_setopt_array($ch, paymoveCurlOptions($payload));
     $raw=curl_exec($ch);$http=(int)curl_getinfo($ch,CURLINFO_RESPONSE_CODE);$errno=curl_errno($ch);
     return $statusQuery ? decodePaymoveStatusResponse($raw,$http,$errno) : decodePaymoveResponse($raw,$http,$errno);
 }
