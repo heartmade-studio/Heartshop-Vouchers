@@ -37,7 +37,7 @@ PAYMOVE's [REST contract](https://docs.paymove.io/en/rest-api#4-reusing-an-exter
 - `orders.payment_error` and PHP error logs contain only the failure category, HTTP status and cURL error number: no response bodies, buyer data, payment URLs or API keys.
 - The browser key protects retries and reloads in the same tab. Other tabs, devices, cleared storage or an intentional new purchase are separate purchases; this is not customer-wide duplicate detection.
 
-In sandbox, PAYMOVE may return a `pay.sandbox.paymove.io` link; the checkout opens it as the hosted sandbox payment page.
+PAYMOVE may return a PAY link (`pay.paymove.io`, sandbox: `pay.sandbox.paymove.io`) instead of a Checkout link. The checkout opens the same item in the compact Checkout, or as the hosted payment page when the link format is unrecognized. Each environment accepts only its own hosts.
 
 ## No shipping or invoice integration
 

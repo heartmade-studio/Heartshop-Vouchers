@@ -112,6 +112,24 @@ test('both PAY pricing URL formats open compact Checkout with the same provider 
     assert.deepEqual(opened,{url:'https://checkout.sandbox.paymove.io/product?externalId=pricing-id',method:undefined});
   }
 });
+test('production PAY pricing URL opens production compact Checkout',async()=>{
+  for (const suffix of ['/product/pricing-id','/product?externalId=pricing-id']) {
+    const p=await checkout();
+    let opened;
+    p.context.Paymove={openCheckout:(url)=>{opened=url;}};
+    vm.runInContext('sdk=Promise.resolve(Paymove)',p.context);
+    p.context.fetch=async()=>({ok:true,status:200,json:async()=>({orderId:'hs_'+'a'.repeat(24),redirectUrl:'https://pay.paymove.io'+suffix})});
+    await p.element('order').handlers.submit({preventDefault(){}});
+    assert.equal(opened,'https://checkout.paymove.io/product?externalId=pricing-id');
+  }
+});
+test('production PAY retains the complete hosted URL for an unsupported link',async()=>{
+  const p=await checkout();
+  const redirectUrl='https://pay.paymove.io/product/price?extra=1';
+  p.context.fetch=async()=>({ok:true,status:200,json:async()=>({orderId:'hs_'+'a'.repeat(24),redirectUrl})});
+  await p.element('order').handlers.submit({preventDefault(){}});
+  assert.deepEqual(p.redirects,[redirectUrl]);
+});
 test('PAY retains the complete hosted URL for an unsupported link',async()=>{
   const p=await checkout();
   const redirectUrl='https://pay.sandbox.paymove.io/product/price?extra=1';

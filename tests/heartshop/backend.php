@@ -64,7 +64,8 @@ try {
     check(!verifySignature($sig,$body.' '),'mutated body rejected');
     check(!verifySignature('t=1,v1='.base64_encode(str_repeat('x',32)),$body),'stale signature rejected');
     check(validPaymentUrl('https://checkout.sandbox.paymove.io/a'),'approved HTTPS redirect');
-    foreach (['https://pay.sandbox.paymove.io.evil.invalid/a','https://pay.paymove.io/a','http://checkout.sandbox.paymove.io/a','https://checkout.sandbox.paymove.io.evil.invalid/a','https://user@checkout.sandbox.paymove.io/a','https://checkout.sandbox.paymove.io:444/a'] as $url) {
+    check(validPaymentUrl('https://pay.sandbox.paymove.io/a'),'approved sandbox PAY redirect');
+    foreach (['https://pay.sandbox.paymove.io.evil.invalid/a','https://pay.paymove.io/a','https://checkout.paymove.io/a','http://checkout.sandbox.paymove.io/a','https://checkout.sandbox.paymove.io.evil.invalid/a','https://user@checkout.sandbox.paymove.io/a','https://checkout.sandbox.paymove.io:444/a'] as $url) {
         check(!validPaymentUrl($url),'unsafe payment redirect rejected');
     }
     $now=1800000000;

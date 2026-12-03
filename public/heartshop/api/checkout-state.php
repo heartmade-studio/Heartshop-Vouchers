@@ -246,8 +246,8 @@ function checkoutResult(array $order, ?callable $statusCheck, bool $probe, int $
 
 function validPaymentUrl(string $url): bool {
     $hosts = paymoveHosts();
-    $allowed = [$hosts['checkout']];
-    if ($hosts['sandbox']) $allowed[] = 'pay.sandbox.paymove.io';
+    // Pricing may answer with a PAY link instead of a Checkout link, in either environment.
+    $allowed = [$hosts['checkout'], $hosts['pay']];
     $p=parse_url($url);
     return is_array($p) && ($p['scheme']??'')==='https' && in_array($p['host'] ?? '', $allowed, true)
         && !isset($p['user']) && !isset($p['pass']) && !isset($p['fragment'])
