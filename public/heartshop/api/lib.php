@@ -99,8 +99,8 @@ function secrets(): array {
 function paymoveHosts(): array {
     $sandbox = (secrets()['PAYMOVE_ENV'] ?? 'sandbox') !== 'production';
     return $sandbox
-        ? ['api' => 'https://gateway-api.sandbox.paymove.io', 'status' => 'https://pay-api.sandbox.paymove.io', 'checkout' => 'checkout.sandbox.paymove.io', 'sandbox' => true]
-        : ['api' => 'https://api.paymove.io', 'status' => 'https://pay-api.paymove.io', 'checkout' => 'checkout.paymove.io', 'sandbox' => false];
+        ? ['api' => 'https://gateway-api.sandbox.paymove.io', 'status' => 'https://pay-api.sandbox.paymove.io', 'checkout' => 'checkout.sandbox.paymove.io', 'pay' => 'pay.sandbox.paymove.io', 'sandbox' => true]
+        : ['api' => 'https://api.paymove.io', 'status' => 'https://pay-api.paymove.io', 'checkout' => 'checkout.paymove.io', 'pay' => 'pay.paymove.io', 'sandbox' => false];
 }
 
 function db(): SQLite3 {

@@ -270,12 +270,12 @@ function loadSdk() {
   return sdk;
 }
 
-// Sandbox pricing can return a PAY link for the same priced item. Checkout
-// needs the provider's pricing token (not our order ID) in its externalId query.
+// Pricing can return a PAY link for the same priced item, in sandbox and production.
+// Checkout needs the provider's pricing token (not our order ID) in its externalId query.
 function checkoutUrl(redirectUrl) {
-  const match = /^https:\/\/pay\.sandbox\.paymove\.io\/([\w-]+)(?:\/|\?externalId=)([\w-]+)$/.exec(redirectUrl);
+  const match = /^https:\/\/pay\.(sandbox\.)?paymove\.io\/([\w-]+)(?:\/|\?externalId=)([\w-]+)$/.exec(redirectUrl);
   if (!match) return redirectUrl;
-  return `https://checkout.sandbox.paymove.io/${match[1]}?externalId=${match[2]}`;
+  return `https://checkout.${match[1] || ""}paymove.io/${match[2]}?externalId=${match[3]}`;
 }
 
 function voucherAttemptLocked() {
@@ -363,7 +363,7 @@ form.addEventListener("submit", async e => {
     }
     if (!res.ok || !body.redirectUrl) throw new Error((body.error && I.serverError(body)) || t("alert.uncertain"));
     const url = checkoutUrl(body.redirectUrl);
-    if (url.startsWith("https://pay.sandbox.paymove.io/")) {
+    if (/^https:\/\/pay\.(sandbox\.)?paymove\.io\//.test(url)) {
       setBusy(false);
       location.assign(url); // Preserve unrecognized provider URL formats intact.
       return;
