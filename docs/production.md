@@ -78,6 +78,7 @@ Run `bash scripts/heartshop/check.sh`, then exercise your HTTPS sandbox installa
 
 - Successful payment, cancellation, timeout, duplicate and delayed signed events, amount mismatch and changed provider ID. Only verified paid events may release goods or vouchers.
 - Voucher issuance, printable/PDF voucher, buyer-email lookup and redemption/undo. Establish the separate merchant invoicing process before live selling.
+- Apple Pay: the domain verification file is served, or Apple Pay is disabled for the product. Before going live, read the [production traps](integrations.md#production-traps); sandbox hides all of them.
 - Mail worker failure/retry and actual delivery; panel login/logout and unauthenticated rejection.
 - HTTP redirects, allowed hosts, direct PHP-helper denial, private paths unreachable, backup restoration.
 

@@ -23,6 +23,24 @@ To retire an old webhook, PATCH its endpoint to an HTTPS endpoint under your con
 
 The initial provider identity binding comes from the first verified signed `COMPLETED` webhook, because the create response does not contain provider `orderId`. Conflicts and amount mismatches become `review`. Heartshop does not start refunds; it only records the ones PAYMOVE reports.
 
+### Production traps
+
+Verified on a production shop in November and December 2026. None of these show up in sandbox or in the local simulation.
+
+- **User-Agent.** `api.paymove.io` and `pay-api.paymove.io` answer any request without a `User-Agent` header with an nginx HTML `403 Forbidden` before the API sees it. Sandbox accepts such requests, and PHP cURL sends no User-Agent by default. Heartshop sets `PAYMOVE_USER_AGENT` in `public/heartshop/api/paymove.php`; keep it when porting. Symptom: `orders.payment_error` is `{"kind":"http","http":403}` and buyers see "Sprawdzamy poprzednią próbę". A JSON 403 is a different error (the product belongs to another partner). Reproduce with `curl -A ""`.
+- **Webhook body `null`.** A webhook registered without `requestTemplate` once delivered a signed body of literally `null` in sandbox; later webhooks without a template delivered the default payload. If deliveries arrive as `null`, set the template with `PATCH /api/pay/plugin/webhook/{id}` and a `requestTemplate` object containing the fields listed above (for example `"externalId": "{{externalId}}"`). `PUT` returns 403. `PATCH` keeps the signing secret. Check the access log for delivery evidence before blaming the template.
+- **Apple Pay in the checkout modal.** `Paymove.openCheckout` needs the product's `metadata.merchantDomain` and Apple's domain verification file, requested from PAYMOVE integration support. Serve it at `https://YOUR-DOMAIN/.well-known/apple-developer-merchantid-domain-association` with status 200, no redirect and no file extension. Without it the Apple Pay sheet opens and ends with "Payment Not Completed"; the browser console shows `request-apple-session` HTTP 500 followed by a JSON parse error, and the checkout wrongly says the bank declined. A direct checkout link needs no registration. Every production shop needs this file or Apple Pay disabled for its product.
+- **ERROR without a webhook.** PAYMOVE's documents disagree on whether a TRANSACTION webhook fires on `ERROR` and `CANCELED`. A missing webhook after a failed attempt is not proof that the webhook is broken.
+
+### Read-only production diagnostics
+
+All are `GET` requests with `X-API-KEY` and a User-Agent. They change nothing.
+
+- `GET /api/pay/plugin/webhook` lists the partner's webhooks. **The response contains `signingSecret` in clear text.** Never print or log it; compare it on the server with `hash_equals` against the `.env` value.
+- `GET /api/pay/plugin/webhook/{id}/products` lists the assigned products with `status`, `productType`, `fee` and `metadata` (`locale`, `merchantDomain`). It is the only way to read a product: `GET /api/product/pay/{id}` returns 405.
+- `GET /api/pay/transaction/{orderId}` (`orderId` starts with `PAY`) returns `status`, `paymentMethod`, `createdAt` and `updatedAt`, but no decline reason. About two seconds between `createdAt` and `updatedAt` on `ERROR` means an instant rejection that never reached the buyer's bank app.
+- The PAYMOVE panel shows one transaction per checkout, for the last method attempted. An Apple Pay session that Apple rejects creates no transaction at all.
+
 ### Payment recovery
 
 PAYMOVE's [REST contract](https://docs.paymove.io/en/rest-api#4-reusing-an-externalid) returns the original `redirectUrl` when the same `externalId` is posted again and ignores changed fields. Heartshop relies on this to recover a lost create response without a second payment:
