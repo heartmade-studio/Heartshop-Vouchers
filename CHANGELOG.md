@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A value in the private `.env` that starts with `replace-with-`, as in `config/env.example`, counts as unset.
 - Documentation: PAYMOVE production traps (User-Agent, webhook body `null`, Apple Pay domain verification, ERROR without a webhook) and read-only production diagnostics in `docs/integrations.md`, plus an Apple Pay acceptance check in `docs/production.md`.
 - Every PAYMOVE API request sends a User-Agent. Production PAYMOVE answers requests without one with an HTML 403 before the API sees them (sandbox does not), so every production payment creation and status check failed and buyers saw "Sprawdzamy poprzednią próbę" with no payment window.
 - Checkout also accepts a PAYMOVE PAY link (`pay.paymove.io`) in production and opens it in the compact Checkout, as sandbox already did. Each environment still accepts only its own hosts.
